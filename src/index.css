@@ -1,0 +1,431 @@
+@import 'tailwindcss';
+
+/* ─── Tailwind v4 Theme Tokens ───────────────────────────────────
+   In Tailwind v4, tailwind.config.js is NOT read.
+   Custom values must be registered here via @theme.           */
+@theme {
+  --font-family-sans: 'Inter', system-ui, sans-serif;
+  --font-family-display: 'Space Grotesk', sans-serif;
+  --font-family-mono: 'JetBrains Mono', monospace;
+
+  --color-bg-primary: #050508;
+  --color-bg-secondary: #080810;
+  --color-bg-tertiary: #0d0d1a;
+  --color-accent-blue: #3b82f6;
+  --color-accent-cyan: #06b6d4;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-green: #10b981;
+  --color-accent-orange: #f59e0b;
+}
+
+/* ─── CSS Custom Properties ─────────────────────────────────────── */
+:root {
+  --bg-primary: #050508;
+  --bg-secondary: #080810;
+  --bg-tertiary: #0d0d1a;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-violet: #7c3aed;
+  --accent-green: #10b981;
+  --accent-orange: #f59e0b;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-border-hover: rgba(255, 255, 255, 0.15);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --glow-blue: rgba(59, 130, 246, 0.4);
+  --glow-purple: rgba(139, 92, 246, 0.4);
+  --glow-cyan: rgba(6, 182, 212, 0.4);
+}
+
+/* ─── Reset & Base ──────────────────────────────────────────────── */
+/* Removed unlayered * reset because it overrides Tailwind layered utilities */
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── Custom Cursor ──────────────────────────────────────────────── */
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-cyan);
+  border-radius: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(6, 182, 212, 0.5);
+  border-radius: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, border-color 0.3s;
+}
+
+body:has(a:hover) .cursor-ring,
+body:has(button:hover) .cursor-ring {
+  width: 60px;
+  height: 60px;
+  border-color: rgba(139, 92, 246, 0.7);
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--accent-blue), var(--accent-purple));
+  border-radius: 2px;
+}
+
+/* ─── Selection ─────────────────────────────────────────────────── */
+::selection {
+  background: rgba(139, 92, 246, 0.3);
+  color: #fff;
+}
+
+/* ─── Glassmorphism Utility ─────────────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-hover {
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+
+.glass-hover:hover {
+  border-color: var(--glass-border-hover);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ─── Glow Utilities ─────────────────────────────────────────────── */
+.glow-blue { box-shadow: 0 0 30px var(--glow-blue); }
+.glow-purple { box-shadow: 0 0 30px var(--glow-purple); }
+.glow-cyan { box-shadow: 0 0 30px var(--glow-cyan); }
+
+.text-glow-blue { text-shadow: 0 0 20px var(--glow-blue); }
+.text-glow-purple { text-shadow: 0 0 20px var(--glow-purple); }
+.text-glow-cyan { text-shadow: 0 0 20px var(--glow-cyan); }
+
+/* ─── Gradient Text ─────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-warm {
+  background: linear-gradient(135deg, var(--accent-orange), #f97316, var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Gradient Border ────────────────────────────────────────────── */
+.gradient-border {
+  position: relative;
+  border-radius: 12px;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Section Base ──────────────────────────────────────────────── */
+/* FIX: Removed global overflow:hidden from section — it breaks sticky/fixed
+   children and causes skill orb labels to clip. Per-section overflow is
+   managed individually where needed. */
+section {
+  position: relative;
+}
+
+/* ─── Noise Texture Overlay ─────────────────────────────────────── */
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* ─── Animated BG Grid ──────────────────────────────────────────── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ─── Shimmer ────────────────────────────────────────────────────── */
+.shimmer-line {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ─── Float Animation ───────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-12px) rotate(1.5deg); }
+  66% { transform: translateY(-6px) rotate(-1deg); }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-float-d1 { animation: float 6s ease-in-out 1s infinite; }
+.animate-float-d2 { animation: float 6s ease-in-out 2s infinite; }
+.animate-float-d3 { animation: float 6s ease-in-out 3s infinite; }
+
+/* ─── Pulse Glow ─────────────────────────────────────────────────── */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.3), 0 0 40px rgba(59,130,246,0.1); }
+  50% { box-shadow: 0 0 40px rgba(139,92,246,0.5), 0 0 80px rgba(139,92,246,0.2); }
+}
+
+.animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+
+/* ─── Scroll Progress Bar ───────────────────────────────────────── */
+/* FIX: Added width:100% — without it the bar has zero width and is invisible */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple));
+  z-index: 10000;
+  transform-origin: left;
+}
+
+/* ─── Typewriter Cursor ─────────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent-cyan);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s ease-in-out infinite;
+}
+
+/* ─── Orbital Ring Spin ─────────────────────────────────────────── */
+@keyframes spin-conic {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-spin-conic { animation: spin-conic 8s linear infinite; }
+
+/* ─── Contact Holographic Border ────────────────────────────────── */
+@keyframes holoBorder {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.holo-border {
+  background: linear-gradient(270deg,
+    var(--accent-blue),
+    var(--accent-purple),
+    var(--accent-cyan),
+    var(--accent-blue)
+  );
+  background-size: 400% 400%;
+  animation: holoBorder 4s ease infinite;
+}
+
+/* ─── Mobile — restore cursor, hide custom elements ────────────── */
+@media (max-width: 768px) {
+  body { cursor: auto; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+
+/* ─── Touch devices — never show custom cursor ───────────────────── */
+@media (pointer: coarse) {
+  body { cursor: auto !important; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+
+/* ─── Canvas ─────────────────────────────────────────────────────── */
+canvas { display: block; }
+
+/* ─── Skill Node ─────────────────────────────────────────────────── */
+.skill-node {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.skill-node:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 25px var(--glow-cyan);
+}
+
+/* ─── Project Card ───────────────────────────────────────────────── */
+.project-card {
+  transition: transform 0.15s ease, box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+}
+.project-card:hover {
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 50px rgba(59, 130, 246, 0.1);
+}
+
+/* ─── Focus States ───────────────────────────────────────────────── */
+/* FIX: Removed !important — let the browser handle specificity naturally */
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: rgba(99, 102, 241, 0.6);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* ─── Timeline Line ──────────────────────────────────────────────── */
+.timeline-line {
+  background: linear-gradient(to bottom,
+    var(--accent-blue),
+    var(--accent-purple),
+    var(--accent-cyan),
+    transparent
+  );
+}
+
+/* ─── Heatmap scroll container ───────────────────────────────────── */
+/* FIX: Ensures heatmap is horizontally scrollable on mobile */
+.heatmap-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+  padding-bottom: 4px;
+}
+.heatmap-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+.heatmap-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+
+/* ─── Line-clamp utility ─────────────────────────────────────────── */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── Avatar container ───────────────────────────────────────────── */
+/* FIX: Explicit size so absolute ring child has a reference */
+.avatar-container {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+}
+
+/* ─── Skill orb overflow ─────────────────────────────────────────── */
+/* FIX: Allow skill tooltips to overflow the orb's parent div */
+.skill-orb-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+/* ─── Focus Visible (keyboard nav) ─────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.8);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid rgba(99, 102, 241, 0.8);
+  outline-offset: 3px;
+}
+
+/* ─── Reduced Motion Support ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-float,
+  .animate-float-d1,
+  .animate-float-d2,
+  .animate-float-d3,
+  .animate-pulse-glow,
+  .animate-spin-conic,
+  .shimmer-line {
+    animation: none !important;
+  }
+
+  /* Keep visibility but remove motion */
+  .typewriter-cursor {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
+/* ─── Visually hidden (screen reader only) ───────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
