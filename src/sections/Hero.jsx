@@ -4,238 +4,11 @@ import { ArrowDown, Mail, Code2 } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaJava, FaReact, FaPython } from 'react-icons/fa';
 import { SiSpring, SiLeetcode, SiMysql } from 'react-icons/si';
 import { PERSONAL } from '../lib/constants';
+import { useLeetCodeData } from '../hooks/useLeetCodeData';
 
 const ParticleCanvas = lazy(() => import('../components/three/ParticleGalaxy'));
 
-/* ── Character reveal animation ───────────────────────────────── */
-const CHAR_VARIANTS = {
-  hidden: { opacity: 0, y: 40, rotateX: -90 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    rotateX: 0,
-    transition: { delay: i * 0.04, duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-  }),
-};
 
-/* ── Watercolor pigment palette ────────────────────────────────── */
-const PIGMENT_COLORS = [
-  [6, 182, 212],    // Cyan
-  [139, 92, 246],   // Purple
-  [236, 72, 153],   // Magenta / Pink
-  [59, 130, 246],   // Blue
-  [16, 185, 129],   // Teal
-  [251, 146, 60],   // Warm Orange
-  [99, 102, 241],   // Indigo
-];
-
-function AnimatedName({ text }) {
-  const containerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const mouseRef = useRef({ x: -999, y: -999, active: false });
-  const timeRef = useRef(0);
-  const blobsRef = useRef([]);
-  const fontCacheRef = useRef('');
-  const dimsRef = useRef({ w: 0, h: 0, pad: 0 });
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
-
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    let destroyed = false;
-
-    const resize = () => {
-      const rect = container.getBoundingClientRect();
-      const pad = Math.max(24, rect.height * 0.25); // generous padding for clipping
-      const w = rect.width + pad * 2;
-      const h = rect.height + pad * 2;
-      dimsRef.current = { w, h, pad };
-      
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      canvas.style.left = -pad + 'px';
-      canvas.style.top = -pad + 'px';
-
-      const textEl = container.querySelector('[data-text-ref]');
-      if (textEl) {
-        const cs = window.getComputedStyle(textEl);
-        fontCacheRef.current = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      }
-
-      const blobs = [];
-      const count = 35;
-      for (let i = 0; i < count; i++) {
-        const nx = i / (count - 1);
-        const baseY = h * 0.5 + (Math.random() - 0.5) * h * 0.5;
-        blobs.push({
-          baseX: nx * w,
-          baseY: baseY,
-          x: nx * w,
-          y: baseY,
-          vx: 0,
-          vy: 0,
-          maxR: h * (0.4 + Math.random() * 0.5),
-          color: PIGMENT_COLORS[i % PIGMENT_COLORS.length],
-          phase: Math.random() * Math.PI * 2,
-          wobbleSpeed: 0.4 + Math.random() * 0.7,
-          wobbleAmp: 0.08 + Math.random() * 0.14,
-        });
-      }
-      blobsRef.current = blobs;
-    };
-
-    const render = () => {
-      if (destroyed) return;
-      const { w, h } = dimsRef.current;
-      if (w === 0) { requestAnimationFrame(render); return; }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      timeRef.current += 0.016;
-      const t = timeRef.current;
-      const mouse = mouseRef.current;
-
-      const font = fontCacheRef.current || `900 ${h * 0.75}px system-ui`;
-
-      // Draw solid white text mask
-      ctx.font = font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      
-      // Fine-tune vertical centering. Canvas 'middle' is often slightly higher than DOM text.
-      // Adding ~4% of height helps it perfectly overlay the DOM text.
-      ctx.fillText(text, w / 2, h / 2 + h * 0.02);
-
-      // Clip to text
-      ctx.globalCompositeOperation = 'source-atop';
-
-      for (const blob of blobsRef.current) {
-        // FIX: snappier response to the cursor — lower friction (less drag)
-        // and a stronger, longer-reaching repulsion so ink moves with the
-        // mouse instead of trailing behind it.
-        const spring = 0.05;
-        const friction = 0.78;
-
-        blob.vx += (blob.baseX - blob.x) * spring;
-        blob.vy += (blob.baseY - blob.y) * spring;
-
-        if (mouse.active) {
-          const dx = blob.x - mouse.x;
-          const dy = blob.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const maxDist = 220;
-          if (dist < maxDist && dist > 0) {
-            const force = Math.pow((maxDist - dist) / maxDist, 2);
-            const push = 10.0;
-            blob.vx += (dx / dist) * force * push;
-            blob.vy += (dy / dist) * force * push;
-          }
-        }
-
-        blob.vx *= friction;
-        blob.vy *= friction;
-
-        // Clamp top speed so the snappier forces don't cause overshoot/jitter
-        const speed = Math.sqrt(blob.vx * blob.vx + blob.vy * blob.vy);
-        const maxSpeed = h * 0.12;
-        if (speed > maxSpeed) {
-          blob.vx = (blob.vx / speed) * maxSpeed;
-          blob.vy = (blob.vy / speed) * maxSpeed;
-        }
-
-        blob.x += blob.vx;
-        blob.y += blob.vy;
-
-        const r = blob.maxR;
-        const wx = Math.sin(t * blob.wobbleSpeed + blob.phase) * blob.wobbleAmp * r;
-        const wy = Math.cos(t * blob.wobbleSpeed * 0.65 + blob.phase + 1.2) * blob.wobbleAmp * r * 0.6;
-
-        const cx = blob.x + wx;
-        const cy = blob.y + wy;
-        const [cr, cg, cb] = blob.color;
-        
-        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        grad.addColorStop(0, `rgba(${cr},${cg},${cb},1)`);
-        grad.addColorStop(0.4, `rgba(${cr},${cg},${cb},0.8)`);
-        grad.addColorStop(0.8, `rgba(${cr},${cg},${cb},0.3)`);
-        grad.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      ctx.globalCompositeOperation = 'source-over';
-      requestAnimationFrame(render);
-    };
-
-    resize();
-    requestAnimationFrame(render);
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(container);
-
-    return () => {
-      destroyed = true;
-      ro.disconnect();
-    };
-  }, [text]);
-
-  return (
-    <span
-      ref={containerRef}
-      className="inline-block relative cursor-default"
-      onMouseMove={(e) => {
-        const rect = containerRef.current.getBoundingClientRect();
-        const { pad } = dimsRef.current;
-        mouseRef.current = {
-          x: e.clientX - rect.left + pad,
-          y: e.clientY - rect.top + pad,
-          active: true,
-        };
-      }}
-      onMouseLeave={() => {
-        mouseRef.current.active = false;
-      }}
-      style={{ perspective: '800px' }}
-    >
-      <motion.span
-        data-text-ref
-        className="relative z-10 flex text-white"
-        initial={{ opacity: 1 }}
-        animate={{ opacity: 0 }}
-        transition={{ duration: 0.55, ease: 'easeOut' }}
-      >
-        {text.split('').map((char, i) => (
-          <motion.span
-            key={i}
-            custom={i}
-            variants={CHAR_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            style={{ display: char === ' ' ? 'inline' : 'inline-block' }}
-          >
-            {char === ' ' ? '\u00A0' : char}
-          </motion.span>
-        ))}
-      </motion.span>
-
-      <motion.canvas
-        ref={canvasRef}
-        className="absolute pointer-events-none z-20"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.55, ease: 'easeIn' }}
-      />
-    </span>
-  );
-}
 
 /* ── Typewriter ────────────────────────────────────────────────── */
 function TypewriterRoles({ roles }) {
@@ -458,6 +231,9 @@ function MagneticButton({ children, onClick, primary, ariaLabel }) {
 
 /* ── Hero ──────────────────────────────────────────────────────── */
 export default function Hero() {
+  const { data } = useLeetCodeData();
+  const totalSolved = data?.profile?.solvedProblem || data?.profile?.totalSolved || 600;
+
   const scrollToNext = () =>
     document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' });
 
@@ -473,13 +249,6 @@ export default function Hero() {
       {/* Neural Network — pointer-events none, so it never blocks clicks */}
       <div className="absolute inset-0 pointer-events-none">
         <NeuralNetworkCanvas />
-      </div>
-
-      {/* 3D Particle Galaxy — lazy-loaded */}
-      <div className="absolute inset-0 pointer-events-none">
-        <Suspense fallback={null}>
-          <ParticleCanvas />
-        </Suspense>
       </div>
 
       {/* Floating Tech Icon Circles — md+ breakpoint */}
@@ -507,6 +276,8 @@ export default function Hero() {
         </motion.div>
       ))}
 
+
+
       {/* ── Main Content ─────────────────────────────────────────── */}
       <div className="relative z-10 text-center px-6 max-w-4xl mx-auto w-full">
 
@@ -520,9 +291,15 @@ export default function Hero() {
         </motion.div>
 
         {/* Name */}
-        <h1 className="font-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight mb-5 leading-none">
-          <AnimatedName text="Kishor S" />
-        </h1>
+        <motion.h1 
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="font-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight mb-5 leading-none text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-500"
+          style={{ textShadow: '0 0 40px rgba(139,92,246,0.3)' }}
+        >
+          Kishor S
+        </motion.h1>
 
         {/* Gradient underline */}
         <motion.div
@@ -567,19 +344,14 @@ export default function Hero() {
           className="flex flex-wrap items-center justify-center gap-3 mb-10"
         >
           {[
-            { label: '600+ LeetCode', color: '#fbbf24' },
-            { label: 'Oracle Certified', color: '#f97316' },
-            { label: 'CGPA 8.36', color: '#38bdf8' },
-            { label: 'Java SE 17', color: '#ef4444' },
-          ].map(({ label, color }) => (
+            `${totalSolved}+ LeetCode`,
+            'Oracle Certified',
+            'CGPA 8.25',
+            'Java SE 17',
+          ].map((label) => (
             <span
               key={label}
-              className="px-4 py-2 rounded-full text-xs font-bold drop-shadow-sm"
-              style={{
-                color,
-                border: `1px solid ${color}50`,
-                background: `${color}25`,
-              }}
+              className="px-4 py-2 rounded-full text-xs font-medium text-slate-300 glass border border-white/10 shadow-sm"
             >
               {label}
             </span>

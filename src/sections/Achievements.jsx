@@ -102,9 +102,7 @@ export default function Achievements() {
     if (item.id === 1 && data?.profile) {
       const totalSolved = parseInt(data.profile.solvedProblem || data.profile.totalSolved || 0, 10);
       if (totalSolved > 0) {
-        // Round down to nearest 50 (e.g., 623 -> 600, 680 -> 650)
-        const roundedSolved = Math.floor(totalSolved / 50) * 50;
-        return { ...item, value: roundedSolved };
+        return { ...item, value: totalSolved };
       }
     }
     return item;

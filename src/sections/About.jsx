@@ -6,6 +6,7 @@ import LocationPinIcon from '../components/icons/LocationPinIcon';
 import CheckCircleIcon from '../components/icons/CheckCircleIcon';
 import GlobeIcon from '../components/icons/GlobeIcon';
 import MedalIcon from '../components/icons/MedalIcon';
+import { useLeetCodeData } from '../hooks/useLeetCodeData';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -15,6 +16,21 @@ const fadeUp = {
 export default function About() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
+  const { data } = useLeetCodeData();
+  const totalSolved = data?.profile?.solvedProblem || data?.profile?.totalSolved || 600;
+
+  const dynamicBio = PERSONAL.bio.replace(/600\+?/g, `${totalSolved}+`);
+  
+  const dynamicTimeline = TIMELINE.map(item => {
+    if (item.title.includes('600')) {
+      return {
+        ...item,
+        title: item.title.replace(/600\+?/g, `${totalSolved}+`),
+        description: item.description.replace(/600\+?/g, `${totalSolved}+`)
+      };
+    }
+    return item;
+  });
 
   return (
     <section id="about" ref={ref} className="relative py-28 md:py-32 overflow-hidden">
@@ -133,7 +149,7 @@ export default function About() {
                 <span className="gradient-text">Kishor S</span>
               </h3>
               <p className="text-slate-400 leading-relaxed text-sm md:text-base">
-                {PERSONAL.bio}
+                {dynamicBio}
               </p>
 
               {/* Quick info pills */}
@@ -174,7 +190,7 @@ export default function About() {
             />
 
             <div className="space-y-6 relative">
-              {TIMELINE.map((item, i) => (
+              {dynamicTimeline.map((item, i) => (
                 <TimelineItem key={i} item={item} index={i} inView={inView} />
               ))}
             </div>
