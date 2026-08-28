@@ -3,6 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import { ACHIEVEMENTS } from '../lib/constants';
 import { useLeetCodeData } from '../hooks/useLeetCodeData';
 import MedalIcon from '../components/icons/MedalIcon';
+import oracleCertPdf from '../certificates/OrcaleECertificate.pdf';
 
 function CounterCard({ item, inView, delay }) {
   const [value, setValue] = useState(0);
@@ -171,7 +172,7 @@ export default function Achievements() {
               </p>
               <div className="mt-5 flex justify-center md:justify-start">
                 <a
-                  href="src/certificates/OrcaleECertificate.pdf"
+                  href={oracleCertPdf}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all duration-300 hover:scale-105 group"
